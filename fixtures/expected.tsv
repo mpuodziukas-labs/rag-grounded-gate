@@ -1,0 +1,9 @@
+01-valid	0
+02-empty-retrieval-abstain	0
+03-empty-retrieval-answered	1
+04-span-mismatch	1
+05-sha-unpinned	1
+06-source-floor-one-source	1
+07-stale-chunk-no-flag	1
+08-attribution-ratio-low	1
+09-schema-missing-field	2

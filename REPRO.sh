@@ -2,7 +2,7 @@
 # Reproduce every result in FIXTURE-TABLE.md. Offline, no network. Run from the repo root.
 set -euo pipefail
 
-GATE=./rag-grounded-gate
+GATE=${GATE:-./rag-grounded-gate}
 
 # 1. Self-contained selftest (builds its own fixtures in a tempdir). The count is asserted,
 #    not just the exit code, so a silently shrunken selftest cannot pass. Only the summary
@@ -31,15 +31,16 @@ check() { # <fixture-name> <expected-rc> [extra gate args...]
   fi
 }
 
-check 01-valid                     0
-check 02-empty-retrieval-abstain   0
-check 03-empty-retrieval-answered  1
-check 04-span-mismatch             1
-check 05-sha-unpinned              1
-check 06-source-floor-one-source   1
-check 07-stale-chunk-no-flag       1
-check 08-attribution-ratio-low     1
-check 09-schema-missing-field      2
+n=0
+while IFS=$'\t' read -r name exp; do
+  [ -n "$name" ] || continue
+  check "$name" "$exp"
+  n=$((n + 1))
+done < fixtures/expected.tsv
+if [ "$n" -lt 9 ]; then
+  echo "FIXTURE COUNT MISMATCH (expected at least 9 rows in fixtures/expected.tsv, got $n)" >&2
+  exit 1
+fi
 
 if [ "$fail" -eq 0 ]; then
   echo "REPRO OK"
